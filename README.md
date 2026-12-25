@@ -4,7 +4,9 @@ This optional Pi Roam plugin shows how much of your Codex subscription allowance
 
 `C 5h 37% · W 2%` means 37% used in the five-hour window and 2% used in the weekly window. The button warns above 70% and turns red above 90% in either window. `C ?` means no reliable reading, not zero usage.
 
-Click or tap the meter to see the percentage used, the percentage free and the local reset time for each window. Opening the popover refreshes the reading. Press **Escape** or click outside to close it. If usage is unavailable, reopen it to retry.
+Click or tap the meter to see each window's used and free percentages, time left and local reset time (for example, `Resets in 76m` alongside `2026-12-25 18:30`). The countdown shows days above 24 hours, hours above 90 minutes and otherwise whole minutes rounded up. It updates locally while the popover is open. **Reset due** means the reported reset time has passed, not that a new allowance is confirmed.
+
+Opening the popover refreshes the reading. Press **Escape** or click outside to close it. If usage is unavailable, reopen it to retry.
 
 Each visible conversation also checks on opening and every five minutes. Returning to a hidden tab checks if at least a minute has passed since the last attempt. Switching providers clears the reading. After replacing a login on the same provider, reopen the popover for a fresh reading.
 

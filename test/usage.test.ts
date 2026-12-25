@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { it } from "node:test";
-import { display } from "../display.ts";
+import { display, localTimestamp, resetLabel } from "../display.ts";
 import { fetchUsage } from "../usage.ts";
 
 function credential(account: string) {
@@ -98,6 +98,25 @@ it("does not return server errors, invalid data or request details", async () =>
 		throw new Error(token);
 	});
 	assert.deepEqual(failure, []);
+});
+
+it("uses local calendar fields and a zero-padded 24-hour clock without seconds", () => {
+	assert.equal(localTimestamp(new Date(2026, 11, 25, 18, 30, 59)), "2026-12-25 18:30");
+	assert.equal(localTimestamp(new Date(2027, 0, 3, 0, 5)), "2027-01-03 00:05");
+});
+
+it("selects reset units before rounding and never counts down past zero", () => {
+	const minute = 60_000;
+	const hour = 60 * minute;
+	assert.equal(resetLabel(60 * hour), "Resets in 2.5d");
+	assert.equal(resetLabel(24 * hour + 1), "Resets in 1d");
+	assert.equal(resetLabel(24 * hour), "Resets in 24h");
+	assert.equal(resetLabel(90 * minute + 1), "Resets in 1.5h");
+	assert.equal(resetLabel(90 * minute), "Resets in 90m");
+	assert.equal(resetLabel(75 * minute + 1), "Resets in 76m");
+	assert.equal(resetLabel(1), "Resets in 1m");
+	assert.equal(resetLabel(0), "Reset due");
+	assert.equal(resetLabel(-minute), "Reset due");
 });
 
 it("rounds the allowance once and never shows negative free capacity", () => {

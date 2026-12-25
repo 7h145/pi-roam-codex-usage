@@ -9,6 +9,7 @@ import { pageStandIns, standInValue } from "@earendil-works/pi-roam/v1/testing/p
 import { useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { ComposerParts } from "@earendil-works/pi-roam/v1/web/transcript";
 import { waitFor, within } from "@testing-library/dom";
+import { localTimestamp } from "../display.ts";
 import { Codex, Usage } from "../own.ts";
 import { codexUsage } from "../plugin.ts";
 import web from "../web.tsx";
@@ -26,6 +27,9 @@ it("opens the Codex details, refreshes on opening and hides on switching to Open
 	const codex = ids.thing("codex", Codex!);
 	const other = ids.thing("other", builtInKindOf("openai")!);
 	const model = standInValue<ModelChoice>({ provider: codex, model: ids.model("example"), thinking: "medium" });
+	const now = Math.floor(Date.now() / 1000);
+	const shortReset = now + 76 * 60;
+	const weekReset = now + 60 * 3600;
 	let calls = 0;
 	const page = await pageStandIns(
 		{
@@ -60,8 +64,8 @@ it("opens the Codex details, refreshes on opening and hides on switching to Open
 								refresh: async () => {
 									if (++calls === 3) return [];
 									return [
-										{ seconds: 18000, used: calls === 1 ? 37 : 38, resetAt: 1900000000 },
-										{ seconds: 604800, used: 2, resetAt: 1900604800 },
+										{ seconds: 18000, used: calls === 1 ? 37 : 38, resetAt: shortReset },
+										{ seconds: 604800, used: 2, resetAt: weekReset },
 									];
 								},
 							}),
@@ -99,8 +103,12 @@ it("opens the Codex details, refreshes on opening and hides on switching to Open
 			["38", "2"],
 		);
 		assert.deepEqual(
+			details.getAllByRole("term").map((el) => el.textContent),
+			["Free", "Resets in 76m", "Free", "Resets in 2.5d"],
+		);
+		assert.deepEqual(
 			details.getAllByRole("definition").map((el) => el.textContent),
-			["62%", new Date(1900000000000).toLocaleString(), "98%", new Date(1900604800000).toLocaleString()],
+			["62%", localTimestamp(new Date(shortReset * 1000)), "98%", localTimestamp(new Date(weekReset * 1000))],
 		);
 		await page.user.keyboard("{Escape}");
 		await waitFor(() => assert.ok(page.screen.queryByRole("dialog") === null));

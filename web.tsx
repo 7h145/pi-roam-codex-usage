@@ -13,7 +13,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { type ComposerButtonProps, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { display, type Reading } from "./display.ts";
+import { display, localTimestamp, MINUTE, type Reading, resetLabel } from "./display.ts";
 import { Codex, Usage, type UsageWindow } from "./own.ts";
 import { codexUsage } from "./plugin.ts";
 import styles from "./web.module.css";
@@ -35,8 +35,8 @@ function Footer({ where: { session, conversation } }: ComposerButtonProps) {
 	return <UsageMeter key={`${session}:${conversation}:${provider}`} usage={usage.held} />;
 }
 
-const INTERVAL = 5 * 60_000;
-const MIN_FOCUS_INTERVAL = 60_000;
+const INTERVAL = 5 * MINUTE;
+const MIN_FOCUS_INTERVAL = MINUTE;
 
 function UsageMeter({ usage }: { usage: Held<typeof Usage> }) {
 	const [windows, setWindows] = useState<readonly UsageWindow[]>();
@@ -127,9 +127,25 @@ function WindowDetail({ reading, first }: { reading: Reading; first: boolean }) 
 			<dl>
 				<dt>Free</dt>
 				<dd>{reading.free}</dd>
-				<dt>Resets</dt>
-				<dd>{reading.reset}</dd>
+				<ResetRow key={reading.resetMs} resetMs={reading.resetMs} />
 			</dl>
 		</section>
+	);
+}
+
+function ResetRow({ resetMs }: { resetMs: number }) {
+	const [now, setNow] = useState(Date.now);
+	const remaining = resetMs - now;
+	useEffect(() => {
+		if (remaining <= 0) return;
+		// Tick at the reset's minute boundaries, not one minute after the popover opened.
+		const timer = setTimeout(() => setNow(Date.now()), remaining % MINUTE || MINUTE);
+		return () => clearTimeout(timer);
+	}, [remaining]);
+	return (
+		<>
+			<dt>{resetLabel(remaining)}</dt>
+			<dd>{localTimestamp(new Date(resetMs))}</dd>
+		</>
 	);
 }
