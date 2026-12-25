@@ -85,7 +85,7 @@ function UsageMeter({ usage }: { usage: Held<typeof Usage> }) {
 			>
 				{Mark && Codex ? (
 					<span className={styles.mark}>
-						<Mark kind={Codex.name} size="var(--semantic-dimension-size-x-small)" />
+						<Mark kind={Codex.name} size="var(--semantic-dimension-size-icon)" />
 					</span>
 				) : (
 					"C"

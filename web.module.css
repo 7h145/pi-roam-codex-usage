@@ -21,6 +21,8 @@
 	align-items: center;
 	block-size: 1em;
 	vertical-align: middle;
+	/* Centre the logo on the digits rather than the lowercase text. */
+	transform: translateY(calc(-1 * var(--edge)));
 }
 
 @media (hover: hover) {
