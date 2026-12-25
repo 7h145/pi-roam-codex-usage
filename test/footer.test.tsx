@@ -43,7 +43,7 @@ it("opens the Codex details, refreshes on opening and hides on switching to Open
 					{ thing: other, kind: builtInKindOf("openai")!.name, name: "OpenAI", ticks: ["read", "manage"] },
 				],
 			},
-			builtIns: ["things", "transcript", "mentions", "preferences"],
+			builtIns: ["things", "transcript", "mentions", "preferences", "providers"],
 			facets: [{ name: codexUsage.name, facet: web }],
 			serve: [
 				{
@@ -80,7 +80,8 @@ it("opens the Codex details, refreshes on opening and hides on switching to Open
 	try {
 		page.render(<FooterSlot />);
 		const meter = await page.screen.findByRole("button", { name: /Codex usage/ });
-		assert.equal(meter.textContent, "C 5h 37% · W 2%");
+		assert.ok(meter.querySelector('svg[data-provider-mark="openai-codex"][aria-hidden="true"]'));
+		assert.equal(meter.textContent?.trim(), "5h 37% · W 2%");
 		assert.equal(meter.hasAttribute("title"), false);
 		const gaps = [...meter.querySelectorAll("span")].filter((span) => span.textContent === " ");
 		assert.deepEqual(
@@ -93,7 +94,7 @@ it("opens the Codex details, refreshes on opening and hides on switching to Open
 		await page.user.click(meter);
 		const details = within(await page.screen.findByRole("dialog"));
 		await details.findByText("38% used");
-		assert.equal(meter.textContent, "C 5h 38% · W 2%");
+		assert.equal(meter.textContent?.trim(), "5h 38% · W 2%");
 		assert.deepEqual(
 			details.getAllByRole("heading").map((el) => el.textContent),
 			["Codex · 5 hours", "Codex · 1 week"],
@@ -115,7 +116,8 @@ it("opens the Codex details, refreshes on opening and hides on switching to Open
 		assert.equal(calls, 2);
 
 		await page.user.keyboard("{Enter}");
-		await page.screen.findByText("C ?");
+		await page.screen.findByRole("button", { name: "Codex usage unavailable" });
+		assert.equal(meter.textContent?.trim(), "?");
 		await page.screen.findByText(/Usage unavailable/);
 		assert.ok(page.screen.queryByText("38% used") === null);
 		await page.user.click(meter);

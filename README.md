@@ -2,7 +2,7 @@
 
 This optional Pi Roam plugin shows how much of your Codex subscription allowance you've **used**. It adds a small button at the right end of the footer, after Roam's conversation figures.
 
-`C 5h 37% · W 2%` means 37% used in the five-hour window and 2% used in the weekly window. The button warns above 70% and turns red above 90% in either window. `C ?` means no reliable reading, not zero usage.
+Look for the OpenAI logo (or `C` if the logo is unavailable). `5h 37% · W 2%` means 37% used in the five-hour window and 2% used in the weekly window. The button warns above 70% and turns red above 90% in either window. `?` means no reliable reading, not zero usage.
 
 Click or tap the meter to see each window's used and free percentages, time left and local reset time (for example, `Resets in 76m` alongside `2026-12-25 18:30`). The countdown shows days above 24 hours, hours above 90 minutes and otherwise whole minutes rounded up. It updates locally while the popover is open. **Reset due** means the reported reset time has passed, not that a new allowance is confirmed.
 
@@ -14,7 +14,7 @@ Each visible conversation also checks on opening and every five minutes. Returni
 
 - Use **OpenAI Codex** with its standard stored OAuth sign-in, not **OpenAI**, an API key or a customized provider. The meter is for Pi owners who can manage the conversation's provider. The session's agents must have **Use** on it.
 - Like [pi-codex-usage](https://github.com/7h145/pi-codex-usage/tree/132f558c0a401dcad5d91a74a63160aa6c5f912f) (MIT), this plugin relies on an undocumented ChatGPT endpoint. It can change or stop working. This is a prototype for Roam 1.10.0, not an OpenAI-supported integration.
-- The server asks Roam for the selected provider's current credential. It sends the bearer token and ChatGPT account ID to `https://chatgpt.com/backend-api/wham/usage`, refusing redirects. It makes no model request, reads no terminal Pi files and stores no credentials. Only window lengths, percentages and reset times go to the page. A failed refresh replaces the reading with `C ?`.
+- The server asks Roam for the selected provider's current credential. It sends the bearer token and ChatGPT account ID to `https://chatgpt.com/backend-api/wham/usage`, refusing redirects. It makes no model request, reads no terminal Pi files and stores no credentials. Only window lengths, percentages and reset times go to the page. A failed refresh replaces the reading with `?`.
 
 ## Install from a local folder
 

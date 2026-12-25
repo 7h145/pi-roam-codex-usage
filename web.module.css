@@ -16,6 +16,13 @@
 	cursor: pointer;
 }
 
+.mark {
+	display: inline-flex;
+	align-items: center;
+	block-size: 1em;
+	vertical-align: middle;
+}
+
 @media (hover: hover) {
 	.trigger:hover {
 		background: var(--semantic-color-background-fill-ghost-neutral-hover);

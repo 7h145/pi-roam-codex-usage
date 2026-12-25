@@ -6,11 +6,13 @@ import {
 	locatedThing,
 	Popover,
 	useAction,
+	useComponent,
 	useHeld,
 	useLocate,
 	useMe,
 	usePopup,
 } from "@earendil-works/pi-roam/v1/web";
+import { ProviderMark } from "@earendil-works/pi-roam/v1/web/providers";
 import { type ComposerButtonProps, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { display, localTimestamp, MINUTE, type Reading, resetLabel } from "./display.ts";
@@ -67,6 +69,7 @@ function UsageMeter({ usage }: { usage: Held<typeof Usage> }) {
 	}, [refresh]);
 
 	const popup = usePopup();
+	const Mark = useComponent(ProviderMark);
 	if (!windows) return null;
 	const { readings, tone } = display(windows);
 	const summary = readings.map(({ name, percent }) => `${name}: ${percent} used`).join(", ");
@@ -80,7 +83,14 @@ function UsageMeter({ usage }: { usage: Held<typeof Usage> }) {
 					if (!popup.open) void refresh();
 				}}
 			>
-				C {readings.length === 0 && "?"}
+				{Mark && Codex ? (
+					<span className={styles.mark}>
+						<Mark kind={Codex.name} size="var(--semantic-dimension-size-x-small)" />
+					</span>
+				) : (
+					"C"
+				)}{" "}
+				{readings.length === 0 && "?"}
 				{readings.map(({ period, percent }, index) => (
 					<span key={period}>
 						{index > 0 && " · "}
