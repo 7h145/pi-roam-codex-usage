@@ -1,0 +1,90 @@
+/* The built-in figures push the end of the footer to the right. Follow them
+   with the same quiet button, keeping the compact Codex spacing. */
+.trigger {
+	--edge: var(--semantic-dimension-border-width-default);
+	order: 1;
+	flex: none;
+	padding-block: calc(var(--semantic-dimension-space-control-padding-block-small) - var(--edge));
+	padding-inline: calc(var(--semantic-dimension-space-control-padding-inline-small) - var(--edge));
+	border: var(--edge) solid transparent;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-ghost-neutral);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+@media (hover: hover) {
+	.trigger:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.trigger:is(:active, [data-popup-open]) {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.trigger:focus-visible {
+	border-color: var(--semantic-color-focus-ring);
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+}
+
+/* Match the proportions of the composer's Context detail. Each limit has
+   its own allowance, so each gets a full-width track. */
+.window {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: calc(5 * var(--semantic-dimension-size-x-large));
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+	font-variant-numeric: tabular-nums;
+}
+
+.window + .window {
+	margin-block-start: var(--semantic-dimension-space-gap-large);
+}
+
+.window header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.window header > :is(h3, span) {
+	margin: 0;
+	font: var(--semantic-typography-heading-app-6);
+	letter-spacing: var(--semantic-typography-heading-app-6-letter-spacing);
+	font-variant-numeric: tabular-nums;
+}
+
+.window .track {
+	overflow: hidden;
+	border-radius: var(--semantic-dimension-radius-full);
+	block-size: var(--semantic-dimension-size-xxx-small);
+}
+
+@media not (forced-colors: active) {
+	.window .fill {
+		background: var(--semantic-color-background-fill-primary);
+	}
+}
+
+.window dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: var(--semantic-dimension-space-gap-x-small) var(--semantic-dimension-space-gap-small);
+	margin: 0;
+}
+
+.window dt {
+	color: var(--semantic-color-text-secondary);
+}
+
+.window dd {
+	margin: 0;
+	text-align: end;
+	color: var(--semantic-color-text-primary);
+}

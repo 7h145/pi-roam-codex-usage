@@ -2,9 +2,11 @@
 
 This optional Pi Roam plugin shows how much of your Codex subscription allowance you've **used**. It adds a small button at the right end of the footer, after Roam's conversation figures.
 
-`C 5h 37% · W 2%` means 37% used in the five-hour window and 2% used in the weekly window. Hover for reset times in your local time zone. The button warns above 70% and turns red above 90% in either window. `C ?` means no reliable reading, not zero usage.
+`C 5h 37% · W 2%` means 37% used in the five-hour window and 2% used in the weekly window. The button warns above 70% and turns red above 90% in either window. `C ?` means no reliable reading, not zero usage.
 
-Click to refresh. Each visible conversation checks on opening and every five minutes. Returning to a hidden tab also checks if at least a minute has passed since the last attempt. Switching providers clears the reading. After replacing a login on the same provider, click to refresh rather than waiting for the next check.
+Click or tap the meter to see the percentage used, the percentage free and the local reset time for each window. Opening the popover refreshes the reading. Press **Escape** or click outside to close it. If usage is unavailable, reopen it to retry.
+
+Each visible conversation also checks on opening and every five minutes. Returning to a hidden tab checks if at least a minute has passed since the last attempt. Switching providers clears the reading. After replacing a login on the same provider, reopen the popover for a fresh reading.
 
 ## Requirements and privacy
 
@@ -25,7 +27,7 @@ From the plugin's source directory **inside the target RIB container**, prepare 
   dest="$HOME/.local/share/pi/rib-plugins/codex-usage"
   mkdir -p "${dest%/*}"
   mkdir "$dest"
-  cp plugin.json package.json tsconfig.json biome.json README.md LICENSE ./*.ts ./*.tsx "$dest/"
+  cp plugin.json package.json tsconfig.json biome.json README.md LICENSE ./*.ts ./*.tsx ./*.module.css "$dest/"
   pi-roam plugin check "$dest"
 )
 ```
@@ -36,7 +38,7 @@ Open an OpenAI Codex conversation as the owner. Compare the percentages and rese
 
 ## Develop and test
 
-`web.tsx` contributes the footer with `composerPart`. `own.ts` defines the request and response shared with `server.ts`, which checks access. `usage.ts` handles the ChatGPT request and `display.ts` formats the result.
+`web.tsx` contributes the footer with `composerPart` and uses Roam's `Popover` for the details. `web.module.css` styles both with Roam's theme tokens. `own.ts` defines the request and response shared with `server.ts`, which checks access. `usage.ts` handles the ChatGPT request and `display.ts` formats the result.
 
 In the RIB container, from this directory, pass the installed release directory to the check script:
 

@@ -34,10 +34,13 @@ it("uses the fixed HTTPS endpoint and the current OAuth account, returning only 
 			{ seconds: 18_000, used: 37.14, resetAt: primary.reset_at },
 			{ seconds: 604_800, used: 2, resetAt: weekly.reset_at },
 		]);
-		assert.deepEqual(display(result).labels, [
-			{ period: "5h", percent: "37.1%" },
-			{ period: "W", percent: "2%" },
-		]);
+		assert.deepEqual(
+			display(result).readings.map(({ period, percent, free }) => [period, percent, free]),
+			[
+				["5h", "37.1%", "62.9%"],
+				["W", "2%", "98%"],
+			],
+		);
 	}
 });
 
@@ -58,7 +61,11 @@ it("allows a single window, including zero usage", async () => {
 			rate_limit: { primary_window: null, secondary_window: { ...weekly, used_percent: 0 } },
 		}),
 	);
-	assert.deepEqual(display(windows).labels, [{ period: "W", percent: "0%" }]);
+	const { readings } = display(windows);
+	assert.equal(readings.length, 1);
+	assert.equal(readings[0].period, "W");
+	assert.equal(readings[0].percent, "0%");
+	assert.equal(readings[0].free, "100%");
 });
 
 it("refuses the whole reading if a window is malformed", async () => {
@@ -91,6 +98,13 @@ it("does not return server errors, invalid data or request details", async () =>
 		throw new Error(token);
 	});
 	assert.deepEqual(failure, []);
+});
+
+it("rounds the allowance once and never shows negative free capacity", () => {
+	const reading = (used: number) => display([{ seconds: 18000, used, resetAt: 0 }]).readings[0];
+	assert.equal(reading(12.25).percent, "12.3%");
+	assert.equal(reading(12.25).free, "87.7%");
+	assert.equal(reading(101).free, "0%");
 });
 
 it("warns above 70% and marks danger above 90% in either window", () => {

@@ -8,7 +8,7 @@ import { ids, ROOT_CONVERSATION } from "@earendil-works/pi-roam/v1/testing";
 import { pageStandIns, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
 import { useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { ComposerParts } from "@earendil-works/pi-roam/v1/web/transcript";
-import { waitFor } from "@testing-library/dom";
+import { waitFor, within } from "@testing-library/dom";
 import { Codex, Usage } from "../own.ts";
 import { codexUsage } from "../plugin.ts";
 import web from "../web.tsx";
@@ -22,7 +22,7 @@ function FooterSlot() {
 	return <part.component where={where} insert={() => {}} focus={() => {}} />;
 }
 
-it("shows the Codex footer, refreshes on click and hides on switching to OpenAI", async () => {
+it("opens the Codex details, refreshes on opening and hides on switching to OpenAI", async () => {
 	const codex = ids.thing("codex", Codex!);
 	const other = ids.thing("other", builtInKindOf("openai")!);
 	const model = standInValue<ModelChoice>({ provider: codex, model: ids.model("example"), thinking: "medium" });
@@ -58,10 +58,10 @@ it("shows the Codex footer, refreshes on click and hides on switching to OpenAI"
 							Usage,
 							() => ({
 								refresh: async () => {
-									if (++calls > 1) return [];
+									if (++calls === 3) return [];
 									return [
-										{ seconds: 18000, used: 37, resetAt: 1900000000 },
-										{ seconds: 604800, used: 2, resetAt: 1900000000 },
+										{ seconds: 18000, used: calls === 1 ? 37 : 38, resetAt: 1900000000 },
+										{ seconds: 604800, used: 2, resetAt: 1900604800 },
 									];
 								},
 							}),
@@ -75,20 +75,50 @@ it("shows the Codex footer, refreshes on click and hides on switching to OpenAI"
 	);
 	try {
 		page.render(<FooterSlot />);
-		const meter = await page.screen.findByRole("button", { name: /Refresh Codex usage/ });
+		const meter = await page.screen.findByRole("button", { name: /Codex usage/ });
 		assert.equal(meter.textContent, "C 5h 37% · W 2%");
-		assert.equal(meter.style.order, "1");
+		assert.equal(meter.hasAttribute("title"), false);
 		const gaps = [...meter.querySelectorAll("span")].filter((span) => span.textContent === " ");
 		assert.deepEqual(
 			gaps.map((gap) => gap.style.fontSize),
 			["50%", "50%"],
 		);
-		assert.match(meter.title, /37% used, resets/);
+
+		await page.user.hover(meter);
+		assert.ok(page.screen.queryByRole("dialog") === null);
 		await page.user.click(meter);
-		await page.screen.findByText("C ?");
-		model.set({ ...model.value, provider: other });
-		await waitFor(() => assert.ok(page.screen.queryByText("C ?") === null));
+		const details = within(await page.screen.findByRole("dialog"));
+		await details.findByText("38% used");
+		assert.equal(meter.textContent, "C 5h 38% · W 2%");
+		assert.deepEqual(
+			details.getAllByRole("heading").map((el) => el.textContent),
+			["Codex · 5 hours", "Codex · 1 week"],
+		);
+		assert.deepEqual(
+			details.getAllByRole("meter", { hidden: true }).map((el) => el.getAttribute("aria-valuenow")),
+			["38", "2"],
+		);
+		assert.deepEqual(
+			details.getAllByRole("definition").map((el) => el.textContent),
+			["62%", new Date(1900000000000).toLocaleString(), "98%", new Date(1900604800000).toLocaleString()],
+		);
+		await page.user.keyboard("{Escape}");
+		await waitFor(() => assert.ok(page.screen.queryByRole("dialog") === null));
 		assert.equal(calls, 2);
+
+		await page.user.keyboard("{Enter}");
+		await page.screen.findByText("C ?");
+		await page.screen.findByText(/Usage unavailable/);
+		assert.ok(page.screen.queryByText("38% used") === null);
+		await page.user.click(meter);
+		await waitFor(() => assert.ok(page.screen.queryByRole("dialog") === null));
+		assert.equal(calls, 3);
+		await page.user.click(meter);
+		await page.screen.findByText("38% used");
+		model.set({ ...model.value, provider: other });
+		await waitFor(() => assert.ok(page.screen.queryByRole("button", { name: /Codex usage/ }) === null));
+		assert.ok(page.screen.queryByRole("dialog") === null);
+		assert.equal(calls, 4);
 		assert.deepEqual(page.errors, []);
 	} finally {
 		await page.close(context);

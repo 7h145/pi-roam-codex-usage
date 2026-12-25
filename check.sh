@@ -18,7 +18,7 @@ npm install --prefix "$work" --ignore-scripts --no-audit --no-fund
 mkdir -p "$work/sdk/plugins/codex-usage"
 cp -R "$release/node_modules" "$work/sdk/"
 ln -s "$release/node" "$release/pi-env" "$work/sdk/"
-cp -R ./*.ts ./*.tsx ./*.json README.md LICENSE test "$work/sdk/plugins/codex-usage/"
+cp -R ./*.ts ./*.tsx ./*.module.css ./*.json README.md LICENSE test "$work/sdk/plugins/codex-usage/"
 export PATH="$release/bin:$PATH"
 cd "$work/sdk/plugins/codex-usage"
 npm run check
