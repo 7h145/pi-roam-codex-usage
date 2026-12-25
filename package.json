@@ -1,0 +1,23 @@
+{
+	"name": "rib-codex-usage",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.3.5",
+		"@earendil-works/pi-roam": "1.10.0",
+		"@testing-library/dom": "10.4.2",
+		"@testing-library/user-event": "14.6.1",
+		"jsdom": "31.0.1",
+		"@types/node": "22.19.19",
+		"typescript": "5.9.3"
+	},
+	"scripts": {
+		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
+		"test": "node --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=30000 test/*.test.ts",
+		"test:page": "node --import @earendil-works/pi-roam/v1/testing/page --test --test-timeout=30000 --test-force-exit test/*.test.tsx"
+	}
+}

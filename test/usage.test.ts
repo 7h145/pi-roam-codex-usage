@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
+import { it } from "node:test";
+import { display } from "../display.ts";
+import { fetchUsage } from "../usage.ts";
+
+function credential(account: string) {
+	const claims = { "https://api.openai.com/auth": { chatgpt_account_id: account } };
+	return `fixture.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.fixture`;
+}
+
+const signal = new AbortController().signal;
+const token = credential("sample");
+const primary = { used_percent: 37.14, limit_window_seconds: 18_000, reset_at: 1_900_000_000 };
+const weekly = { ...primary, used_percent: 2, limit_window_seconds: 604_800 };
+
+it("uses the fixed HTTPS endpoint and the current OAuth account, returning only the three numeric fields", async () => {
+	for (const account of ["one", "two"]) {
+		const login = credential(account);
+		const result = await fetchUsage(login, signal, async (url, options) => {
+			assert.equal(url, "https://chatgpt.com/backend-api/wham/usage");
+			assert.equal(options?.redirect, "error");
+			assert.equal(options.signal, signal);
+			const headers = new Headers(options.headers);
+			assert.equal(headers.get("Authorization"), `Bearer ${login}`);
+			assert.equal(headers.get("ChatGPT-Account-Id"), account);
+			return Response.json({
+				account,
+				plan_type: "example",
+				rate_limit: { primary_window: { ...primary, extra: "private" }, secondary_window: weekly },
+			});
+		});
+		assert.deepEqual(result, [
+			{ seconds: 18_000, used: 37.14, resetAt: primary.reset_at },
+			{ seconds: 604_800, used: 2, resetAt: weekly.reset_at },
+		]);
+		assert.deepEqual(display(result).labels, [
+			{ period: "5h", percent: "37.1%" },
+			{ period: "W", percent: "2%" },
+		]);
+	}
+});
+
+it("makes no request for an unusable credential", async () => {
+	let sent = 0;
+	for (const login of ["not-a-token", "x.bad.x", credential(""), credential("bad\r\nheader")]) {
+		await fetchUsage(login, signal, async () => {
+			sent++;
+			return Response.json({});
+		});
+	}
+	assert.equal(sent, 0);
+});
+
+it("allows a single window, including zero usage", async () => {
+	const windows = await fetchUsage(token, signal, async () =>
+		Response.json({
+			rate_limit: { primary_window: null, secondary_window: { ...weekly, used_percent: 0 } },
+		}),
+	);
+	assert.deepEqual(display(windows).labels, [{ period: "W", percent: "0%" }]);
+});
+
+it("refuses the whole reading if a window is malformed", async () => {
+	for (const bad of [
+		{ used_percent: -1 },
+		{ used_percent: "90" },
+		{ limit_window_seconds: 0 },
+		{ reset_at: 0.1 },
+		{ reset_at: 9e12 },
+	]) {
+		const windows = await fetchUsage(token, signal, async () =>
+			Response.json({
+				rate_limit: { primary_window: primary, secondary_window: { ...weekly, ...bad } },
+			}),
+		);
+		assert.deepEqual(windows, []);
+	}
+});
+
+it("does not return server errors, invalid data or request details", async () => {
+	for (const reply of [
+		new Response(token, { status: 401 }),
+		new Response("not JSON"),
+		Response.json({}),
+		Response.json({ rate_limit: {} }),
+	]) {
+		assert.deepEqual(await fetchUsage(token, signal, async () => reply), []);
+	}
+	const failure = await fetchUsage(token, signal, async () => {
+		throw new Error(token);
+	});
+	assert.deepEqual(failure, []);
+});
+
+it("warns above 70% and marks danger above 90% in either window", () => {
+	const tone = (used: number) =>
+		display([
+			{ seconds: 18000, used: 1, resetAt: 0 },
+			{ seconds: 604800, used, resetAt: 0 },
+		]).tone;
+	assert.equal(tone(70), "secondary");
+	assert.equal(tone(71), "warning");
+	assert.equal(tone(90), "warning");
+	assert.equal(tone(91), "negative");
+});
