@@ -31,12 +31,11 @@
 	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
 }
 
-/* Match the proportions of the composer's Context detail. Each limit has
-   its own allowance, so each gets a full-width track. */
+/* Give the reset row 24px more room than the composer's Context detail. */
 .window {
 	display: grid;
 	gap: var(--semantic-dimension-space-gap-small);
-	min-inline-size: calc(5 * var(--semantic-dimension-size-x-large));
+	min-inline-size: calc(5 * var(--semantic-dimension-size-x-large) + var(--semantic-dimension-space-gap-large));
 	font: var(--semantic-typography-ui-secondary);
 	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
 	font-variant-numeric: tabular-nums;
