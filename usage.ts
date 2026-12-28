@@ -48,7 +48,7 @@ export async function fetchUsage(token: string, signal: AbortSignal, request = f
 				Authorization: `Bearer ${token}`,
 				"ChatGPT-Account-Id": account,
 				Accept: "application/json",
-				Originator: "rib-codex-usage",
+				Originator: "pi-roam-codex-usage",
 			},
 		});
 		if (!response.ok) {

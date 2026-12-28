@@ -1,3 +1,3 @@
 import { plugin } from "@earendil-works/pi-roam/v1";
 
-export const codexUsage = plugin("rib.codex.usage");
+export const codexUsage = plugin("thias.codex-usage");

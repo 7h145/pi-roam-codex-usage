@@ -18,15 +18,15 @@ Each visible conversation also checks on opening and every five minutes. Returni
 
 ## Install from a local folder
 
-A server plugin runs with access to the Pi's data. Review the code first. Roam watches the registered folder rather than taking a snapshot. In RIB, keep a private copy on the instance's persistent data volume so you can detach the project without losing the plugin.
+A server plugin runs with access to the Pi's data. Review the code first. Roam watches the registered folder rather than taking a snapshot. Keep a private, persistent copy independent of the development checkout.
 
-From the plugin's source directory **inside the target RIB container**, prepare and check the folder. This stops if the destination already exists. The plugin needs no `npm install` at runtime.
+From the plugin's source directory on the machine running Roam, prepare and check the folder. This stops if the destination already exists. The plugin needs no `npm install` at runtime.
 
 ```sh
 (
   set -eu
   umask 077
-  dest="$HOME/.local/share/pi/rib-plugins/codex-usage"
+  dest="$HOME/.local/share/pi/thias/codex-usage"
   mkdir -p "${dest%/*}"
   mkdir "$dest"
   cp plugin.json package.json tsconfig.json biome.json README.md LICENSE ./*.ts ./*.tsx ./*.module.css "$dest/"
@@ -34,7 +34,7 @@ From the plugin's source directory **inside the target RIB container**, prepare 
 )
 ```
 
-To load the plugin, enter the folder's absolute path in **Settings → This Pi → Plugins → Add and update → Add plugin**. Alternatively, run `pi-roam plugin install "$HOME/.local/share/pi/rib-plugins/codex-usage"` inside the container. Either action runs the plugin in this Pi. Switch off **Codex usage** in **Plugins** to stop it.
+To load the plugin, enter the folder's absolute path in **Settings → This Pi → Plugins → Add and update → Add plugin**. Alternatively, run `pi-roam plugin install "$HOME/.local/share/pi/thias/codex-usage"`. Either action runs the plugin in this Pi. Switch off **Codex usage** in **Plugins** to stop it.
 
 Open an OpenAI Codex conversation as the owner. Compare the percentages and reset times with the usage page for the same account. Switch to another provider and check that the meter disappears.
 
@@ -42,7 +42,7 @@ Open an OpenAI Codex conversation as the owner. Compare the percentages and rese
 
 `web.tsx` contributes the footer with `composerPart` and uses Roam's `Popover` for the details. `web.module.css` styles both with Roam's theme tokens. `own.ts` defines the request and response shared with `server.ts`, which checks access. `usage.ts` handles the ChatGPT request and `display.ts` formats the result.
 
-In the RIB container, from this directory, pass the installed release directory to the check script:
+From this directory, pass the installed release directory to the check script:
 
 ```sh
 ./check.sh /opt/pi/install/pi-roam/202612211633

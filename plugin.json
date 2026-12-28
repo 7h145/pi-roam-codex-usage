@@ -1,6 +1,6 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "rib.codex.usage",
+	"name": "thias.codex-usage",
 	"version": "0.1.0",
 	"title": "Codex usage",
 	"description": "Show Codex subscription usage in the owner's conversation footer.",

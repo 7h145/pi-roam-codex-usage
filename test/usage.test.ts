@@ -24,6 +24,7 @@ it("uses the fixed HTTPS endpoint and the current OAuth account, returning only 
 			const headers = new Headers(options.headers);
 			assert.equal(headers.get("Authorization"), `Bearer ${login}`);
 			assert.equal(headers.get("ChatGPT-Account-Id"), account);
+			assert.equal(headers.get("Originator"), "pi-roam-codex-usage");
 			return Response.json({
 				account,
 				plan_type: "example",
