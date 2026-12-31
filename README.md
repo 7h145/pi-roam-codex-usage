@@ -1,26 +1,84 @@
 # Codex usage
 
-This optional Pi Roam plugin shows how much of your Codex subscription allowance you've **used**. It adds a small button at the right end of the footer, after Roam's conversation figures.
+See how much of your Codex subscription you’ve used and when your allowance
+resets, without leaving Pi Roam. The meter sits at the right end of the
+conversation footer. It shows account usage, not the cost of this conversation.
 
-Look for the OpenAI logo (or `C` if the logo is unavailable). `5h 37% · W 2%` means 37% used in the five-hour window and 2% used in the weekly window. The button warns above 70% and turns red above 90% in either window. `?` means no reliable reading, not zero usage.
+You need to be a **Pi owner** using **OpenAI Codex** with its standard
+saved sign-in (OAuth). The separate **OpenAI** provider, API keys and custom
+provider configurations don’t work.
 
-Click or tap the meter to see each window's used and free percentages, time left and local reset time (for example, `Resets in 76m` alongside `2026-12-25 18:30`). The countdown shows days above 24 hours, hours above 90 minutes and otherwise whole minutes rounded up. It updates locally while the popover is open. **Reset due** means the reported reset time has passed, not that a new allowance is confirmed.
+The meter checks your account automatically. It uses Roam’s saved sign-in to
+ask ChatGPT for usage figures. It doesn’t send a prompt or make a model request.
+See [what the server sends to ChatGPT](#what-the-server-sends) before you
+[install the plugin](#install-from-a-local-folder).
 
-Opening the popover refreshes the reading. Press **Escape** or click outside to close it. If usage is unavailable, reopen it to retry.
+## Read the meter
 
-Each visible conversation also checks on opening and every five minutes. Returning to a hidden tab checks if at least a minute has passed since the last attempt. Switching providers clears the reading. After replacing a login on the same provider, reopen the popover for a fresh reading.
+1. Open a conversation that uses **OpenAI Codex**. Look for the OpenAI logo
+   (or `C` if the logo is unavailable) after Roam’s conversation figures.
+2. The meter shows the percentage **used**, not what’s left. For example,
+   `5h 37% · W 2%` means you’ve used 37% of your five-hour allowance and 2%
+   of your weekly allowance. ChatGPT may report just one window. The meter warns
+   above 70% usage in any window and turns red above 90%.
+3. Click or tap the meter to refresh it. For each window you’ll see the
+   percentages used and free, the time left and the reset time on your local
+   clock. Compare these with the ChatGPT usage page for the same account. Press
+   **Escape** or click outside to close.
 
-## Requirements and privacy
+For example, `Resets in 76m` beside `2026-12-25 18:30` means the reported
+reset is 76 minutes away, at 18:30 local time. **Reset due** means that time
+has passed. It doesn’t confirm that your allowance has renewed.
 
-- Use **OpenAI Codex** with its standard stored OAuth sign-in, not **OpenAI**, an API key or a customized provider. The meter is for Pi owners who can manage the conversation's provider. The session's agents must have **Use** on it.
-- Like [pi-codex-usage](https://github.com/7h145/pi-codex-usage/tree/132f558c0a401dcad5d91a74a63160aa6c5f912f) (MIT), this plugin relies on an undocumented ChatGPT endpoint. It can change or stop working. This is a prototype for Roam 1.10.0, not an OpenAI-supported integration.
-- The server asks Roam for the selected provider's current credential. It sends the bearer token and ChatGPT account ID to `https://chatgpt.com/backend-api/wham/usage`, refusing redirects. It makes no model request, reads no terminal Pi files and stores no credentials. Only window lengths, percentages and reset times go to the page. A failed refresh replaces the reading with `?`.
+## Missing or unexpected figures
+
+- **No meter:** Check that you’re signed in as a Pi owner and that this
+  conversation uses **OpenAI Codex**. Switching to another provider clears
+  the reading. The meter also stays hidden until the first check finishes.
+- **The meter shows `?`:** No reliable reading is available. That’s not zero
+  usage. Reopen the meter to retry. Check the Codex sign-in and permissions.
+  You need **Manage** permission on the provider, and the session’s agents
+  need **Use**.
+- **You changed accounts:** Reopen the meter after replacing a login on the
+  same provider. A failed refresh replaces the old reading with `?`.
+
+### When the numbers change
+
+The plugin checks usage when you open a conversation and every five minutes
+while the tab is visible.
+When you return to a hidden tab, it checks again if at least a minute has
+passed since the last attempt.
+
+The countdown updates locally while the details are open. It shows days above
+24 hours, hours above 90 minutes and otherwise whole minutes rounded up.
+A change in the countdown doesn’t mean the server fetched new figures.
+
+## What the server sends
+
+The plugin asks Roam for the selected account’s current credential. It sends
+the bearer token and ChatGPT account ID to
+`https://chatgpt.com/backend-api/wham/usage` and refuses redirects. The plugin
+stores no credentials and reads no terminal Pi files. Only window lengths,
+percentages and reset times go to the browser.
+
+Like [pi-codex-usage](https://github.com/7h145/pi-codex-usage/tree/132f558c0a401dcad5d91a74a63160aa6c5f912f)
+(MIT), this plugin relies on an undocumented endpoint. OpenAI doesn’t support
+this integration. The endpoint can change or stop working.
 
 ## Install from a local folder
 
-A server plugin runs with access to the Pi's data. Review the code first. Roam watches the registered folder rather than taking a snapshot. Keep a private, persistent copy independent of the development checkout.
+Tested with Pi Roam 1.12.0. Installation requires a Pi owner.
+Review the source first: server plugins run with access to your Pi’s data.
+Roam watches the folder you register. Keep it private and on persistent
+storage, separate from the checkout where you edit code.
 
-From the plugin's source directory on the machine running Roam, prepare and check the folder. This stops if the destination already exists. The plugin needs no `npm install` at runtime.
+### 1. Prepare and check a private copy
+
+Run this from the plugin’s source directory on the machine running Roam
+(inside the container if you use one). You don’t need `npm install`.
+The commands stop if the destination already exists. Otherwise they copy
+the files and print the folder’s path if the check succeeds. **They don’t
+load the plugin.**
 
 ```sh
 (
@@ -31,21 +89,65 @@ From the plugin's source directory on the machine running Roam, prepare and chec
   mkdir "$dest"
   cp plugin.json package.json tsconfig.json biome.json README.md LICENSE ./*.ts ./*.tsx ./*.module.css "$dest/"
   pi-roam plugin check "$dest"
+  printf '%s\n' "$dest"
 )
 ```
 
-To load the plugin, enter the folder's absolute path in **Settings → This Pi → Plugins → Add and update → Add plugin**. Alternatively, run `pi-roam plugin install "$HOME/.local/share/pi/thias/codex-usage"`. Either action runs the plugin in this Pi. Switch off **Codex usage** in **Plugins** to stop it.
+Roam 1.12.0 warns about missing npm package metadata, including the licence
+field. The [MIT licence](LICENSE) is in the folder. It also notes how Roam
+spells the plugin name in tools.
 
-Open an OpenAI Codex conversation as the owner. Compare the percentages and reset times with the usage page for the same account. Switch to another provider and check that the meter disappears.
+### 2. Load the plugin
+
+With Pi Roam running, choose **one** method:
+
+- In **Settings → This Pi → Plugins → Add and update → Add plugin**, enter
+  the printed path and confirm.
+- For the Pi named `default`, you can instead run this in a terminal on the
+  same machine and confirm the installation:
+
+```sh
+pi-roam plugin install "$HOME/.local/share/pi/thias/codex-usage"
+```
+
+Open an [OpenAI Codex conversation](#read-the-meter) and look for the meter.
+To disable the plugin, switch off **Codex usage** in **Plugins**.
 
 ## Develop and test
 
-`web.tsx` contributes the footer with `composerPart` and uses Roam's `Popover` for the details. `web.module.css` styles both with Roam's theme tokens. `own.ts` defines the request and response shared with `server.ts`, which checks access. `usage.ts` handles the ChatGPT request and `display.ts` formats the result.
+The plugin runs on Roam 1.12.0, but the full `check.sh` suite targets the
+1.10.0 SDK. Roam 1.12.0 doesn’t export `v1/testing/page`, so the simulated
+footer test won’t compile with that SDK.
 
-From this directory, pass the installed release directory to the check script:
+To run the usage, provider and server tests with Node.js 26.15.1 or later,
+run this from the source directory. It installs the 1.12.0 SDK **outside**
+the plugin in a temporary directory, tests a copy and removes both on exit.
 
 ```sh
-./check.sh /opt/pi/install/pi-roam/202612211633
+(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  npm install --prefix "$work" --ignore-scripts @earendil-works/pi-roam@1.12.0
+  mkdir -p "$work/plugins/codex-usage"
+  cp -R ./*.ts ./*.tsx ./*.module.css ./*.json README.md LICENSE test "$work/plugins/codex-usage/"
+  cd "$work/plugins/codex-usage"
+  npm test
+)
 ```
 
-The script installs development tools from npm in a temporary directory and copies Roam's installed packages there. It runs TypeScript, Biome, Roam's plugin checker, server tests and a simulated page test. These use a disposable Roam server, synthetic credentials and simulated usage responses. They don't install the plugin in your Pi or check the live endpoint or browser layout.
+These tests use synthetic credentials, simulated usage responses and a
+disposable Roam server. They don’t install the plugin in your Pi or check the
+live ChatGPT endpoint or browser layout.
+
+If you have a **1.10.0 release directory**, `./check.sh /path/to/that/release`
+also runs TypeScript, Biome, Roam’s plugin checker and the simulated page test.
+It copies the release’s installed packages and installs development tools from
+npm in a temporary directory.
+
+### Where to change things
+
+- `web.tsx` adds the footer button and popover. `web.module.css` styles both
+  with Roam’s theme tokens. `display.ts` formats the readings and reset times.
+- `own.ts` defines the request and response. `server.ts` checks access before
+  `usage.ts` contacts ChatGPT.
