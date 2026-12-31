@@ -11,7 +11,7 @@ provider configurations don’t work.
 The meter checks your account automatically. It uses Roam’s saved sign-in to
 ask ChatGPT for usage figures. It doesn’t send a prompt or make a model request.
 See [what the server sends to ChatGPT](#what-the-server-sends) before you
-[install the plugin](#install-from-a-local-folder).
+[install the plugin](#install-from-github).
 
 ## Read the meter
 
@@ -67,12 +67,35 @@ Like [pi-codex-usage](https://github.com/7h145/pi-codex-usage/tree/132f558c0a401
 (MIT), this plugin relies on an undocumented endpoint. OpenAI doesn’t support
 this integration. The endpoint can change or stop working.
 
+## Install from GitHub
+
+Tested with Pi Roam 1.12.0. You need to be a Pi owner.
+Review the source first: the plugin runs with access to your Pi’s data.
+
+Open **Settings → This Pi → Plugins**. Under **Add and update**, choose
+**Add plugin**. Paste this URL and confirm the installation:
+
+`https://github.com/7h145/pi-roam-codex-usage`
+
+Or run this command in a terminal on the machine running Roam. It targets
+the Pi named `default` and asks you to confirm before installing:
+
+```sh
+pi-roam plugin install https://github.com/7h145/pi-roam-codex-usage
+```
+
+Roam downloads its own copy with Git. It checks the repository’s default
+branch for updates but doesn’t install them automatically.
+
+Open an [OpenAI Codex conversation](#read-the-meter) and look for the meter.
+To disable the plugin, switch off **Codex usage** in **Plugins**.
+
 ## Install from a local folder
 
-Tested with Pi Roam 1.12.0. Installation requires a Pi owner.
-Review the source first: server plugins run with access to your Pi’s data.
-Roam watches the folder you register. Keep it private and on persistent
-storage, separate from the checkout where you edit code.
+Use this method **instead of GitHub** if you want to manage the files yourself.
+As a Pi owner, review the code before loading it. Roam watches the folder you
+register, so keep it private and on persistent storage, separate from the
+checkout where you edit code.
 
 ### 1. Prepare and check a private copy
 
@@ -113,7 +136,6 @@ pi-roam plugin install "$HOME/.local/share/pi/thias/codex-usage"
 ```
 
 Open an [OpenAI Codex conversation](#read-the-meter) and look for the meter.
-To disable the plugin, switch off **Codex usage** in **Plugins**.
 
 ## Develop and test
 
