@@ -39,15 +39,17 @@ has passed. It doesn’t confirm that your allowance has renewed.
   usage. Reopen the meter to retry. Check the Codex sign-in and permissions.
   You need **Manage** permission on the provider, and the session’s agents
   need **Use**.
-- **You changed accounts:** Reopen the meter after replacing a login on the
-  same provider. A failed refresh replaces the old reading with `?`.
+- **You changed accounts:** If you replace the login on the same provider,
+  reopen the meter to refresh it. The previous account’s figures can stay on
+  screen until the refresh finishes. A failed refresh replaces them with `?`.
+  If you’re unsure which account you’re seeing, compare the figures with
+  that account’s ChatGPT usage page.
 
 ### When the numbers change
 
 The plugin checks usage when you open a conversation and every five minutes
-while the tab is visible.
-When you return to a hidden tab, it checks again if at least a minute has
-passed since the last attempt.
+while the tab is visible. When you return to a hidden tab, it checks again
+if at least a minute has passed since the last attempt.
 
 The countdown updates locally while the details are open. It shows days above
 24 hours, hours above 90 minutes and otherwise whole minutes rounded up.
@@ -94,8 +96,8 @@ load the plugin.**
 ```
 
 Roam 1.12.0 warns about missing npm package metadata, including the licence
-field. The [MIT licence](LICENSE) is in the folder. It also notes how Roam
-spells the plugin name in tools.
+field. The [MIT licence](LICENSE) is in the folder. Roam also notes that
+`codex-usage` becomes `codex_usage` in tool names.
 
 ### 2. Load the plugin
 
